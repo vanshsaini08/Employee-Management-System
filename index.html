@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Employee Register</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAF8F4; --ink:#1C2330; --slate:#5E6878; --rule:#E4E0D6; --rust:#B4532A; --rust-ink:#FFFFFF;
+  --side:#1C2330; --side-text:#C9CED8; --side-active:#2B3445; --hover:#F1EEE7; --danger:#A8322D;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --sans:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#151A23; --ink:#ECE8DF; --slate:#9AA3B2; --rule:#2A3140; --rust:#E08A5C; --rust-ink:#151A23;
+    --side:#0F131B; --side-text:#9AA3B2; --side-active:#1F2634; --hover:#1B2130; --danger:#F08A84;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:400 15px/1.5 var(--sans);background:var(--paper);color:var(--ink);display:flex;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+aside{width:220px;background:var(--side);color:var(--side-text);padding:28px 16px;display:flex;flex-direction:column;gap:28px;position:sticky;top:0;height:100vh;flex-shrink:0}
+.brand{font:600 20px/1.1 var(--serif);color:#F4F1EA;padding:0 10px}
+.brand small{display:block;font:400 13px var(--sans);color:var(--side-text);margin-top:4px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{background:none;border:0;text-align:left;padding:9px 12px;border-radius:6px;cursor:pointer;color:var(--side-text);font-weight:500}
+.nav button:hover{color:#fff}
+.nav button.active{background:var(--side-active);color:#fff;box-shadow:inset 2px 0 0 var(--rust)}
+main{flex:1;min-width:0;padding:36px 44px 60px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--rule);margin-bottom:26px}
+h1{font:600 30px/1.15 var(--serif)}
+.meta{color:var(--slate);font-size:14px;margin-top:4px}
+.view{display:none}.view.show{display:block}
+.btn{background:transparent;border:1px solid var(--rule);padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--slate)}
+.btn:focus-visible,.nav button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--rust);outline-offset:2px}
+.btn.primary{background:var(--rust);border-color:var(--rust);color:var(--rust-ink)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn.danger{color:var(--danger)}
+.btn.solid-danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-bottom:34px}
+.strip div{padding:18px 20px;border-left:1px solid var(--rule)}
+.strip div:first-child{border-left:0;padding-left:0}
+.strip span{font-size:13px;color:var(--slate)}
+.strip strong{display:block;font:500 34px/1.1 var(--serif);margin-top:4px;font-variant-numeric:lining-nums tabular-nums}
+h2{font:600 18px var(--serif);margin-bottom:12px}
+.bars{margin-bottom:10px}
+.bar-row{display:grid;grid-template-columns:170px 1fr 48px;gap:14px;align-items:center;padding:7px 0;border-bottom:1px dotted var(--rule);font-size:14px}
+.bar-row b{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.track{height:3px;background:var(--rule)}
+.track i{display:block;height:100%;background:var(--rust)}
+.search{width:100%;max-width:340px;padding:9px 12px;border:1px solid var(--rule);border-radius:6px;background:transparent;margin-bottom:14px}
+.table-wrap{overflow-x:auto;border-top:1px solid var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:12px 12px;text-align:left;border-bottom:1px solid var(--rule);white-space:nowrap;vertical-align:middle}
+th{font-size:13px;font-weight:600;color:var(--slate);padding-top:10px}
+tbody tr:hover{background:var(--hover)}
+td.id{font-variant-numeric:tabular-nums;color:var(--slate)}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+th.num{text-align:right}
+td.name{font-weight:600}
+.dept{display:inline-block;font-size:13px;color:var(--rust);font-weight:500}
+.acts{display:flex;gap:6px;justify-content:flex-end}
+.empty{padding:40px 0;color:var(--slate);text-align:center}
+.overlay{position:fixed;inset:0;background:rgba(15,19,27,.55);display:none;place-items:center;padding:16px;z-index:10}
+.overlay.open{display:grid}
+.dialog{background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:26px;width:min(640px,100%);max-height:92vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.dialog.small{width:min(420px,100%)}
+.dialog h2{font-size:22px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field.full{grid-column:1/-1}
+.field label{font-size:13px;font-weight:600;color:var(--slate)}
+.field input,.field select{padding:9px 11px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);width:100%}
+.err{font-size:12.5px;color:var(--danger);min-height:1em}
+.foot{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid var(--rule)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,12px);background:var(--ink);color:var(--paper);padding:11px 18px;border-radius:6px;font-weight:500;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:820px){
+  body{flex-direction:column}
+  aside{width:100%;height:auto;position:static;flex-direction:row;align-items:center;gap:12px;padding:12px 16px}
+  .brand small{display:none}
+  .nav{flex-direction:row;flex:1;overflow-x:auto}
+  .nav button{white-space:nowrap}
+  main{padding:24px 18px 48px}
+  .grid{grid-template-columns:1fr}
+  .strip{grid-template-columns:1fr}
+  .strip div{border-left:0;padding-left:0;border-top:1px solid var(--rule)}
+  .strip div:first-child{border-top:0}
+  .bar-row{grid-template-columns:120px 1fr 40px}
+}
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="brand">Employee Register<small>Staff records</small></div>
+  <nav class="nav">
+    <button data-view="dashboard" class="active">Overview</button>
+    <button data-view="employees">All employees</button>
+  </nav>
+</aside>
+
+<main>
+  <section id="dashboard" class="view show">
+    <div class="head">
+      <div><h1>Overview</h1><p class="meta">A snapshot of the workforce</p></div>
+      <button class="btn primary" data-add>Add employee</button>
+    </div>
+    <div class="strip">
+      <div><span>Employees</span><strong id="statTotal">0</strong></div>
+      <div><span>Departments in use</span><strong id="statDepts">0</strong></div>
+      <div><span>Average monthly salary</span><strong id="statAvg">0</strong></div>
+    </div>
+    <h2>Headcount by department</h2>
+    <div class="bars" id="bars"></div>
+  </section>
+
+  <section id="employees" class="view">
+    <div class="head">
+      <div><h1>All employees</h1><p class="meta" id="countLabel"></p></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" id="exportBtn">Export CSV</button>
+        <button class="btn primary" data-add>Add employee</button>
+      </div>
+    </div>
+    <input class="search" id="search" type="search" placeholder="Search by ID, name, email, department or city">
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>ID</th><th>Name</th><th class="num">Age</th><th>Gender</th><th>Department</th>
+          <th>Designation</th><th>City</th><th>Email</th><th>Phone</th><th class="num">Salary</th><th></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="empty" hidden>No employees match this search.</p>
+  </section>
+</main>
+
+<div class="overlay" id="formOverlay">
+  <form class="dialog" id="empForm" novalidate>
+    <h2 id="formTitle">Add employee</h2>
+    <div class="grid">
+      <div class="field"><label for="f-name">Full name</label><input id="f-name" name="fullName"><div class="err"></div></div>
+      <div class="field"><label for="f-age">Age</label><input id="f-age" name="age" type="number" min="18"><div class="err"></div></div>
+      <div class="field"><label for="f-gender">Gender</label>
+        <select id="f-gender" name="gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select><div class="err"></div></div>
+      <div class="field"><label for="f-city">City</label><input id="f-city" name="city"><div class="err"></div></div>
+      <div class="field"><label for="f-dept">Department</label><select id="f-dept" name="department"></select><div class="err"></div></div>
+      <div class="field"><label for="f-desig">Designation</label><select id="f-desig" name="designation"></select><div class="err"></div></div>
+      <div class="field full"><label for="f-email">Gmail address</label><input id="f-email" name="email" placeholder="name@gmail.com"><div class="err"></div></div>
+      <div class="field"><label for="f-phone">Phone (10 digits)</label><input id="f-phone" name="phone" inputmode="numeric" maxlength="10"><div class="err"></div></div>
+      <div class="field"><label for="f-salary">Monthly salary</label><input id="f-salary" name="salary" type="number" min="0"><div class="err"></div></div>
+    </div>
+    <div class="foot">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn primary" id="saveBtn">Save employee</button>
+    </div>
+  </form>
+</div>
+
+<div class="overlay" id="delOverlay">
+  <div class="dialog small">
+    <h2>Delete this employee?</h2>
+    <p id="delText" class="meta"></p>
+    <div class="foot">
+      <button class="btn" data-close>Cancel</button>
+      <button class="btn solid-danger" id="delConfirm">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const DEPARTMENTS = {
+  "IT": ["Software Developer","Web Developer","Python Developer","System Administrator","IT Support"],
+  "HR": ["HR Manager","HR Executive","Recruiter","HR Assistant"],
+  "Sales": ["Sales Manager","Sales Executive","Sales Representative"],
+  "Marketing": ["Marketing Manager","Digital Marketer","SEO Executive","Content Writer"],
+  "Finance": ["Accountant","Finance Manager","Financial Analyst","Account Assistant"],
+  "Operations": ["Operations Manager","Operations Executive","Supervisor"],
+  "Customer Support": ["Customer Support Executive","Team Leader","Support Manager"],
+  "Administration": ["Admin Manager","Office Administrator","Admin Executive"]
+};
+const CSV_HEAD = "EMP_ID,EMPLOYEE_NAME,AGE,GENDER,DEPARTMENT,DESIGNATION,CITY,EMAIL,PHONENO,SALARY";
+const CSV_KEYS = ["id","name","age","gender","department","designation","city","email","phone","salary"];
+
+// Sample records so the register is not empty on first open. Delete them to start fresh.
+let employees = [
+  {id:"EMP1001",name:"Aarav Sharma",age:29,gender:"Male",department:"IT",designation:"Software Developer",city:"Pune",email:"aaravsharma@gmail.com",phone:"9876543210",salary:65000},
+  {id:"EMP1002",name:"Meera Iyer",age:34,gender:"Female",department:"HR",designation:"HR Manager",city:"Delhi",email:"meeraiyer@gmail.com",phone:"9123456780",salary:78000},
+  {id:"EMP1003",name:"Rohan Kapoor",age:41,gender:"Male",department:"Sales",designation:"Sales Manager",city:"Bengaluru",email:"rohankapoor@gmail.com",phone:"9988776655",salary:92000}
+];
+let nextNo = 1004;
+let editingId = null, deletingId = null;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => Number(n).toLocaleString("en-IN");
+const initials = n => n.split(" ").map(w => w[0]).slice(0,2).join("").toUpperCase();
+
+/* Views */
+document.querySelectorAll(".nav button").forEach(b => b.onclick = () => showView(b.dataset.view));
+function showView(v){
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("show", s.id === v));
+  document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+}
+
+/* Rendering */
+function renderAll(){ renderDashboard(); renderTable(); }
+
+function renderDashboard(){
+  const counts = Object.fromEntries(Object.keys(DEPARTMENTS).map(d => [d, 0]));
+  employees.forEach(e => counts[e.department]++);
+  const total = employees.length;
+  const sum = employees.reduce((s, e) => s + Number(e.salary), 0);
+  $("#statTotal").textContent = total;
+  $("#statDepts").textContent = Object.values(counts).filter(c => c > 0).length;
+  $("#statAvg").textContent = total ? fmt(Math.round(sum / total)) : "–";
+  const max = Math.max(1, ...Object.values(counts));
+  $("#bars").innerHTML = Object.entries(counts).map(([d, c]) =>
+    `<div class="bar-row"><span>${esc(d)}</span><div class="track"><i style="width:${c / max * 100}%"></i></div><b>${c}</b></div>`
+  ).join("");
+}
+
+function renderTable(){
+  const q = $("#search").value.trim().toLowerCase();
+  const list = employees.filter(e => !q || [e.id, e.name, e.email, e.department, e.designation, e.city]
+    .some(v => String(v).toLowerCase().includes(q)));
+  $("#countLabel").textContent = `${employees.length} on record · ${list.length} shown`;
+  $("#empty").hidden = list.length > 0;
+  $("#rows").innerHTML = list.map(e => `<tr>
+    <td class="id">${esc(e.id)}</td>
+    <td class="name">${esc(e.name)}</td>
+    <td class="num">${e.age}</td>
+    <td>${esc(e.gender)}</td>
+    <td><span class="dept">${esc(e.department)}</span></td>
+    <td>${esc(e.designation)}</td>
+    <td>${esc(e.city)}</td>
+    <td>${esc(e.email)}</td>
+    <td>${esc(e.phone)}</td>
+    <td class="num">${fmt(e.salary)}</td>
+    <td><div class="acts">
+      <button class="btn sm" data-edit="${esc(e.id)}">Edit</button>
+      <button class="btn sm danger" data-del="${esc(e.id)}">Delete</button>
+    </div></td>
+  </tr>`).join("");
+}
+
+/* Table actions */
+$("#rows").onclick = ev => {
+  const ed = ev.target.closest("[data-edit]");
+  const dl = ev.target.closest("[data-del]");
+  if (ed) openForm(ed.dataset.edit);
+  if (dl) askDelete(dl.dataset.del);
+};
+$("#search").oninput = renderTable;
+document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => openForm());
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = closeOverlays);
+document.querySelectorAll(".overlay").forEach(o => o.addEventListener("click", ev => { if (ev.target === o) closeOverlays(); }));
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") closeOverlays(); });
+
+/* Form */
+const form = $("#empForm");
+const deptSel = form.department, desigSel = form.designation;
+deptSel.innerHTML = `<option value="">Select department</option>` + Object.keys(DEPARTMENTS).map(d => `<option>${d}</option>`).join("");
+deptSel.onchange = () => fillDesignations(deptSel.value);
+
+function fillDesignations(dept, selected = ""){
+  desigSel.innerHTML = `<option value="">Select designation</option>` +
+    (DEPARTMENTS[dept] || []).map(d => `<option${d === selected ? " selected" : ""}>${d}</option>`).join("");
+}
+
+function openForm(id){
+  editingId = id || null;
+  const e = id ? employees.find(x => x.id === id) : {};
+  form.reset();
+  showErrors({});
+  $("#formTitle").textContent = id ? `Edit ${id}` : "Add employee";
+  $("#saveBtn").textContent = id ? "Save changes" : "Save employee";
+  form.fullName.value = e.name || "";
+  form.age.value = e.age || "";
+  form.gender.value = e.gender || "";
+  form.city.value = e.city || "";
+  form.email.value = e.email || "";
+  form.phone.value = e.phone || "";
+  form.salary.value = e.salary ?? "";
+  deptSel.value = e.department || "";
+  fillDesignations(e.department || "", e.designation || "");
+  $("#formOverlay").classList.add("open");
+  form.fullName.focus();
+}
+
+function validate(v){
+  const err = {};
+  if (!v.name) err.fullName = "Enter a name.";
+  if (!/^\d+$/.test(v.age) || Number(v.age) < 18) err.age = "Age must be 18 or above.";
+  if (!v.gender) err.gender = "Choose Male, Female or Other.";
+  if (!v.city) err.city = "Enter a city.";
+  if (!v.department) err.department = "Select a department.";
+  if (!v.designation) err.designation = "Select a designation.";
+  const [local, domain, ...rest] = v.email.split("@");
+  if (!(domain === "gmail.com" && rest.length === 0 && local && !local.includes(".") && !/\s/.test(v.email)))
+    err.email = "Use a Gmail address ending in @gmail.com, with no dots before the @.";
+  if (!/^\d{10}$/.test(v.phone)) err.phone = "Phone must be exactly 10 digits.";
+  if (v.salary === "" || Number(v.salary) < 0) err.salary = "Enter a salary of 0 or more.";
+  const others = employees.filter(x => x.id !== editingId);
+  if (!err.email && others.some(x => x.email === v.email)) err.email = "This email is already on record.";
+  if (!err.phone && others.some(x => x.phone === v.phone)) err.phone = "This phone number is already on record.";
+  return err;
+}
+
+function showErrors(errs){
+  form.querySelectorAll(".field").forEach(f => {
+    const input = f.querySelector("input,select");
+    const key = input.name;
+    f.querySelector(".err").textContent = errs[key] || "";
+  });
+}
+
+form.onsubmit = ev => {
+  ev.preventDefault();
+  const v = {
+    name: form.fullName.value.trim(),
+    age: form.age.value.trim(),
+    gender: form.gender.value,
+    city: form.city.value.trim(),
+    department: deptSel.value,
+    designation: desigSel.value,
+    email: form.email.value.trim().toLowerCase(),
+    phone: form.phone.value.trim(),
+    salary: form.salary.value.trim()
+  };
+  const errs = validate(v);
+  showErrors(errs);
+  if (Object.keys(errs).length) return;
+
+  const record = {...v, age: Number(v.age), salary: Number(v.salary)};
+  if (editingId) {
+    Object.assign(employees.find(x => x.id === editingId), record);
+    toast("Changes saved");
+  } else {
+    const id = "EMP" + nextNo++;
+    employees.push({id, ...record});
+    toast(`Added ${id}`);
+  }
+  closeOverlays();
+  renderAll();
+};
+
+/* Delete */
+function askDelete(id){
+  deletingId = id;
+  const e = employees.find(x => x.id === id);
+  $("#delText").textContent = `${e.name} (${e.id}) will be removed from the register.`;
+  $("#delOverlay").classList.add("open");
+}
+$("#delConfirm").onclick = () => {
+  employees = employees.filter(x => x.id !== deletingId);
+  closeOverlays();
+  renderAll();
+  toast("Employee deleted");
+};
+
+/* Export */
+$("#exportBtn").onclick = () => {
+  const lines = [CSV_HEAD, ...employees.map(e =>
+    CSV_KEYS.map(k => `"${String(e[k]).replace(/"/g, '""')}"`).join(","))];
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lines.join("\n")], {type: "text/csv"}));
+  a.download = "Employee.csv";
+  a.click();
+  toast("CSV exported");
+};
+
+/* Helpers */
+function closeOverlays(){
+  document.querySelectorAll(".overlay").forEach(o => o.classList.remove("open"));
+  editingId = null;
+  deletingId = null;
+}
+let toastTimer;
+function toast(msg){
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+renderAll();
+</script>
+</body>
+</html>
